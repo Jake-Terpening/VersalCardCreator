@@ -297,7 +297,6 @@ public class VersalCardGenerator
             else if (lowerName.Contains("spelltype") || lowerName.Contains("subtype"))
             {
                 string typeString = card.subtype;
-                Debug.Log($"{typeString}");
                 fieldText = string.IsNullOrEmpty(typeString) ? "?" : typeString[0].ToString();
             }
             else

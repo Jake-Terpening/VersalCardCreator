@@ -25,7 +25,10 @@ MonoBehaviour:
   - affinityName: Sky
     backdropColor: {r: 0, g: 0.9999995, b: 1, a: 1}
     symbolSprite: {fileID: 21300000, guid: 1f20a730490dcca4993c412465c141aa, type: 3}
+  - affinityName: Empty
+    backdropColor: {r: 1, g: 0.9999995, b: 1, a: 1}
+    symbolSprite: {fileID: 21300000, guid: d9b48e9120a075f468ae71c869d4e364, type: 3}
   defaultAffinity:
-    affinityName: Land
-    backdropColor: {r: 0.5882353, g: 0.39215687, b: 0, a: 1}
+    affinityName: Empty
+    backdropColor: {r: 1, g: 1, b: 1, a: 1}
     symbolSprite: {fileID: 21300000, guid: cb9faaa6a06dffc41ad56dcf2f612a41, type: 3}

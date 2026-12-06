@@ -13,6 +13,7 @@ public class CardGeneratorUI : MonoBehaviour
     [Header("Buttons")]
     public Button Button_GenerateCards;
     public Button Button_GenerateSheets;
+    public Button Close;
 
     [Header("Prefabs")]
     [SerializeField] private GameObject unitCardPrefab;
@@ -38,6 +39,9 @@ public class CardGeneratorUI : MonoBehaviour
 
         if (Button_GenerateSheets != null)
             Button_GenerateSheets.onClick.AddListener(OnGenerateSheetsClicked);
+
+        if (Close != null)
+            Close.onClick.AddListener(OnCloseClicked);
 
         generator = new VersalCardGenerator(unitCardPrefab, spellCardPrefab, new Vector2(width, height));
         generator.SetMaps(rarityColorMap,affinityMap);
@@ -114,4 +118,8 @@ public class CardGeneratorUI : MonoBehaviour
             InputField_OutputFolder.text = paths[0];
     }
 
+    private void OnCloseClicked()
+    {
+        Application.Quit();
+    }
 }
