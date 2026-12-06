@@ -7,6 +7,10 @@ using System.Linq;
 
 public class VersalCardGenerator
 {
+    private const int MaxEffectLines = 6;
+    private const float MinEffectHorizontalScale = 0.1f;
+    private const int EffectFitIterations = 12;
+
     private Vector2 cardSize = new Vector2(1125, 1575); // width x height in pixels
     private List<CardData> cardDataList = new List<CardData>();
 
@@ -305,16 +309,102 @@ public class VersalCardGenerator
             }
 
             t.text = fieldText;
+            bool isEffectText = lowerName.Contains("description") || lowerName.Contains("effect");
+            if (isEffectText)
+            {
+                t.ForceMeshUpdate();
+                Debug.Log($"Card '{card.name}' effect text '{t.name}' starts at {t.textInfo.lineCount} lines.");
+
+                if (FitEffectTextToLineLimit(t, card.name))
+                {
+                    t.ForceMeshUpdate();
+                    Debug.Log($"Card '{card.name}' effect text '{t.name}' ends at {t.textInfo.lineCount} lines (horizontal scale {t.rectTransform.localScale.x:F3}).");
+                    continue;
+                }
+            }
 
             if (t.GetComponent<DoNotSquish>() != null)
             {
+                if (isEffectText)
+                {
+                    Debug.Log($"Card '{card.name}' effect text '{t.name}' remains at {t.textInfo.lineCount} lines and keeps its original width because DoNotSquish is attached.");
+                }
                 continue;
             }
+
             // Squish width but preserve height
             float preferredWidth = t.preferredWidth;
             float maxWidth = t.rectTransform.rect.width;
             t.rectTransform.localScale = (preferredWidth > maxWidth) ? new Vector3(maxWidth / preferredWidth, 1f, 1f) : Vector3.one;
+
+            if (isEffectText)
+            {
+                t.ForceMeshUpdate();
+                Debug.Log($"Card '{card.name}' effect text '{t.name}' ends at {t.textInfo.lineCount} lines (horizontal scale {t.rectTransform.localScale.x:F3}).");
+            }
         }
+    }
+
+    private bool FitEffectTextToLineLimit(TMPro.TextMeshProUGUI text, string cardName)
+    {
+        RectTransform rectTransform = text.rectTransform;
+        float originalWidth = rectTransform.rect.width;
+        Vector3 originalScale = rectTransform.localScale;
+
+        text.ForceMeshUpdate();
+        if (text.textInfo.lineCount <= MaxEffectLines)
+        {
+            return false;
+        }
+
+        if (originalWidth <= 0f)
+        {
+            Debug.LogWarning($"Effect text for card '{cardName}' has no available width.");
+            return true;
+        }
+
+        float minScale = MinEffectHorizontalScale;
+        float maxScale = 1f;
+        SetEffectHorizontalScale(text, rectTransform, originalWidth, originalScale, minScale);
+
+        if (text.textInfo.lineCount > MaxEffectLines)
+        {
+            Debug.LogWarning($"Effect text for card '{cardName}' still exceeds {MaxEffectLines} lines at the minimum horizontal scale.");
+            return true;
+        }
+
+        for (int i = 0; i < EffectFitIterations; i++)
+        {
+            float scale = (minScale + maxScale) * 0.5f;
+            SetEffectHorizontalScale(text, rectTransform, originalWidth, originalScale, scale);
+
+            if (text.textInfo.lineCount <= MaxEffectLines)
+            {
+                minScale = scale;
+            }
+            else
+            {
+                maxScale = scale;
+            }
+        }
+
+        SetEffectHorizontalScale(text, rectTransform, originalWidth, originalScale, minScale);
+        return true;
+    }
+
+    private static void SetEffectHorizontalScale(
+        TMPro.TextMeshProUGUI text,
+        RectTransform rectTransform,
+        float originalWidth,
+        Vector3 originalScale,
+        float horizontalScale)
+    {
+        rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, originalWidth / horizontalScale);
+        rectTransform.localScale = new Vector3(
+            originalScale.x * horizontalScale,
+            originalScale.y,
+            originalScale.z);
+        text.ForceMeshUpdate();
     }
 
 
